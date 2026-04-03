@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Presentation Kenaikan Pangkat BPK</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;900&family=Playfair+Display:wght@700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --gold-bright: #FFD700;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* --- BACKGROUND LAYER 1: VIBRANT MOTION LINES --- */
+        .lines-container {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .line {
+            position: absolute;
+            width: 3px;
+            height: 200vh;
+            background: linear-gradient(to bottom, transparent, var(--c), transparent);
+            animation: moveLine 10s infinite linear;
+            filter: blur(2px) brightness(1.5);
+            opacity: 0.6;
+        }
+
+        @keyframes moveLine {
+            from { transform: translateY(-100%) rotate(45deg) translateX(-50vw); }
+            to { transform: translateY(100%) rotate(45deg) translateX(150vw); }
+        }
+
+        /* --- BACKGROUND LAYER 2: GOLD PARTICLES --- */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+        }
+
+        /* --- BACKGROUND LAYER 3: JATA WATERMARK --- */
+        .bg-watermark {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 65%;
+            max-width: 600px;
+            opacity: 0.12; /* Lebih jelas */
+            z-index: 0;
+            pointer-events: none;
+            filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.2));
+        }
+
+        /* --- HEADER LOGOS --- */
+        .header-logos {
+            position: fixed;
+            top: 15px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: clamp(20px, 5vw, 45px);
+            z-index: 100;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .header-logos.hidden {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+
+        .header-logos img {
+            height: clamp(30px, 4vw, 42px);
+            width: auto;
+            filter: drop-shadow(0 0 8px rgba(0,0,0,1));
+        }
+
+        /* --- PRESENTATION ENGINE --- */
+        .slides-container {
+            position: relative;
+            z-index: 10;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slide {
+            position: absolute;
+            width: 95%;
+            max-width: 1500px;
+            opacity: 0;
+            transform: scale(0.96);
+            transition: opacity 1.2s ease-in-out, transform 1.2s ease-in-out;
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        /* --- OFFICER SLIDE LAYOUT (SPLIT VIEW) --- */
+        .officer-flex {
+            display: flex;
+            flex-direction: row; /* Horizontal */
+            align-items: center;
+            justify-content: center;
+            gap: 50px;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9);
+            width: 100%;
+        }
+
+        .image-side {
+            flex: 0 0 auto;
+            max-width: 55%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .officer-img {
+            width: auto;
+            height: auto;
+            max-height: 82vh; /* Sangat besar supaya boleh dibaca */
+            border: 2px solid rgba(212, 175, 55, 0.6);
+            object-fit: contain;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+            border-radius: 5px;
+        }
+
+        .text-side {
+            flex: 1;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-left: 6px solid var(--gold);
+            padding-left: 35px;
+        }
+
+        .officer-name {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: clamp(1.4rem, 3.5vw, 2.5rem);
+            color: #fff;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            text-shadow: 2px 4px 10px rgba(0,0,0,0.8);
+        }
+
+        .officer-grade {
+            color: var(--gold-bright);
+            font-size: clamp(1.2rem, 2.5vw, 2rem); /* Gred yang sangat besar */
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: rgba(212, 175, 55, 0.15);
+            padding: 10px 20px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        /* --- TEXT SLIDES (INTRO/OUTRO) --- */
+        .text-card {
+            padding: 60px;
+            max-width: 950px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(25px);
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            margin: auto;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.1);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--gold);
+            font-size: clamp(1.8rem, 5vw, 3.5rem);
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        p {
+            font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+            line-height: 1.7;
+            font-weight: 300;
+            color: #f0f0f0;
+        }
+
+        .signature {
+            margin-top: 40px;
+            color: var(--gold);
+            font-weight: 800;
+            letter-spacing: 3px;
+            font-size: 1.1rem;
+        }
+
+        /* --- MOBILE RESPONSIVE --- */
+        @media (max-width: 1024px) {
+            .officer-flex { flex-direction: column; text-align: center; gap: 20px; padding: 20px; }
+            .image-side { max-width: 100%; }
+            .officer-img { max-height: 55vh; }
+            .text-side { text-align: center; border-left: none; border-top: 5px solid var(--gold); padding-left: 0; padding-top: 20px; }
+            .header-logos { gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Components -->
+    <div class="lines-container" id="lines-box"></div>
+    <canvas id="bg-canvas"></canvas>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Coat_of_arms_of_Malaysia.svg/500px-Coat_of_arms_of_Malaysia.svg.png" class="bg-watermark">
+
+    <!-- Header Logos -->
+    <div class="header-logos" id="main-header">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Coat_of_arms_of_Malaysia.svg/500px-Coat_of_arms_of_Malaysia.svg.png" alt="Jata">
+        <img src="https://github.com/ttv4u1/KP/raw/main/DVS.svg" alt="JPV">
+        <img src="https://github.com/ttv4u1/KP/raw/main/Logo%20Penguatkuasa.png" alt="BPK">
+    </div>
+
+    <div class="slides-container" id="slides-wrapper">
+        <!-- Slide 1: Intro -->
+        <div class="slide active" id="slide-intro">
+            <div class="text-card">
+                <h1>Assalamualaikum & Salam Sejahtera</h1>
+                <p>Tuan/Puan, dengan sukacitanya dimaklumkan bahawa beberapa pegawai dari <strong>Bahagian Penguatkuasa Veterinar</strong> telah berjaya dalam urusan kenaikan pangkat seperti berikut:</p>
+            </div>
+        </div>
+
+        <!-- Slides pegawai dijana di sini -->
+
+        <!-- Slide Final -->
+        <div class="slide" id="slide-outro">
+            <div class="text-card">
+                <p>Sehubungan itu, pihak BPK ingin merakamkan setinggi-tinggi tahniah dan penghargaan atas kejayaan tersebut. Semoga kenaikan pangkat ini menjadi pemangkin integriti dan kecemerlangan perkhidmatan.</p>
+                <h1 style="margin-top: 30px; font-size: clamp(2rem, 6vw, 4rem);">Tahniah & Syabas! 👮🏻‍♂️</h1>
+                <div class="signature">
+                    BAHAGIAN PENGUATKUASA VETERINAR<br>
+                    <span style="color:#fff; font-weight: 300; font-size: 0.9rem;">3 April 2026</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const staff = [
+            { name: "En. Mohd Azoni Bin Bidin", grade: "Pembantu Penguat Kuasa KP2 ke Gred KP3", img: "https://github.com/ttv4u1/KP/raw/main/AZONI%20BIDIN.JPG" },
+            { name: "En. Mohd Rizal Bin Ahmad", grade: "Pembantu Penguat Kuasa KP2 ke Gred KP3", img: "https://github.com/ttv4u1/KP/raw/main/RIZAL%20AHMAD.JPG" },
+            { name: "En. Md Yunus Bin Md Lazin @ Md Lazim", grade: "Pembantu Penguat Kuasa KP1 ke Gred KP2", img: "https://github.com/ttv4u1/KP/raw/main/YUNUS%20LAZIN.JPG" },
+            { name: "En. Muhamad Shaffik Bin Sinip", grade: "Pembantu Penguat Kuasa KP1 ke Gred KP2", img: "https://github.com/ttv4u1/KP/raw/main/SHAFFIK%20SINIP.JPG" },
+            { name: "En. Yuvaraj A/L Rajendran", grade: "Pembantu Penguat Kuasa KP1 ke Gred KP2", img: "https://github.com/ttv4u1/KP/raw/main/YUVARAJ.JPG" },
+            { name: "En. Nik Muhamad Afis Bin Nik Abdullah", grade: "Pembantu Penguat Kuasa KP1 ke Gred KP2", img: "https://github.com/ttv4u1/KP/raw/main/AFIS%20NIK.JPG" },
+            { name: "En. Muhammad Raimi Bin Abu Rahim", grade: "Pembantu Penguat Kuasa KP1 ke Gred KP2", img: "https://github.com/ttv4u1/KP/raw/main/RAIMI%20ABU%20RAHIM.JPG" },
+            { name: "En. Muhammad Shafeq Bin Md Kamil", grade: "Pembantu Penguat Kuasa KP1 ke Gred KP2", img: "https://github.com/ttv4u1/KP/raw/main/SHAFEQ%20MD%20KAMIL.JPG" },
+            { name: "En. Radzi Bin Hashim", grade: "Pembantu Penguat Kuasa KP1 ke Gred KP2", img: "https://github.com/ttv4u1/KP/raw/main/RADZI%20HASHIM.JPG" },
+            { name: "En. Nurul Azean Bin Ja'afar", grade: "Pembantu Penguat Kuasa KP1 ke Gred KP2", img: "https://github.com/ttv4u1/KP/raw/main/NURUL%20AZEAN.JPG" }
+        ];
+
+        const wrapper = document.getElementById('slides-wrapper');
+        const outro = document.getElementById('slide-outro');
+        const header = document.getElementById('main-header');
+
+        // 1. Bina Slaid Pegawai
+        staff.forEach((s, i) => {
+            const div = document.createElement('div');
+            div.className = 'slide';
+            div.innerHTML = `
+                <div class="officer-flex">
+                    <div class="image-side">
+                        <img src="${s.img}" class="officer-img" onerror="this.src='https://via.placeholder.com/1000x1200?text=Sijil+Pegawai'">
+                    </div>
+                    <div class="text-side">
+                        <div class="officer-name">${i + 1}. ${s.name}</div>
+                        <div class="officer-grade">${s.grade}</div>
+                    </div>
+                </div>
+            `;
+            wrapper.insertBefore(div, outro);
+        });
+
+        // 2. Motion Lines Engine (Vibrant)
+        const lineBox = document.getElementById('lines-box');
+        const colors = ['#D4AF37', '#00FBFF', '#FF00A2', '#4DFF00', '#FFFFFF'];
+        for(let i=0; i<20; i++) {
+            const line = document.createElement('div');
+            line.className = 'line';
+            line.style.left = Math.random() * 100 + "vw";
+            line.style.animationDelay = Math.random() * 8 + "s";
+            line.style.setProperty('--c', colors[Math.floor(Math.random()*colors.length)]);
+            lineBox.appendChild(line);
+        }
+
+        // 3. Gold Particles Engine (Clearer)
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2.5 + 0.5;
+                this.v = Math.random() * 0.8 + 0.2;
+                this.a = Math.random() * 0.8 + 0.2;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(212, 175, 55, ${this.a})`;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = "#D4AF37";
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI*2); ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+            update() { this.y -= this.v; if(this.y < 0) this.y = canvas.height; }
+        }
+        for(let i=0; i<100; i++) particles.push(new Particle());
+        function anim() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(anim);
+        }
+        anim();
+
+        // 4. Slide Navigation Controller
+        const slides = document.querySelectorAll('.slide');
+        let current = 0;
+
+        function play() {
+            slides.forEach((s, i) => s.classList.toggle('active', i === current));
+
+            // Hide logos only during individual officer slides
+            if (current > 0 && current < slides.length - 1) {
+                header.classList.add('hidden');
+            } else {
+                header.classList.remove('hidden');
+            }
+
+            current++;
+            if (current < slides.length) {
+                setTimeout(play, 9000); // 9 saat setiap slide supaya sempat baca teks gred yang besar
+            }
+        }
+
+        window.onload = () => {
+            play();
+        };
+    </script>
+</body>
+</html>
